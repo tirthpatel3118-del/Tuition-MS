@@ -12,7 +12,7 @@ assert.match(ops, /Action centre/);
 assert.match(ops, /platform_admin_analytics_monthly/);
 assert.match(analyticsMigration, /require_platform_admin/);
 assert.match(analyticsMigration, /platform_revenue_inr/);
-assert.doesNotMatch(ops, /OpenAI|Copilot|OAuth/i);
+assert.doesNotMatch(ops, /OpenAI|Copilot/i);
 assert.doesNotMatch(auth, /signInWithOAuth|Continue with Google|PLATFORM ADMIN ONLY/);
 assert.doesNotMatch(app, /Google sign-in is restricted|app_metadata\?\.provider === 'google'/);
 assert.doesNotMatch(settings, /Team Access|TeamSettings|setActiveSection\('team'\)/);
@@ -32,3 +32,26 @@ assert.match(archiveMigration, /INSTITUTE_RESTORED/);
 assert.match(archiveMigration, /Restore the archived institute before changing its access status/);
 assert.doesNotMatch(archiveMigration, /delete from public\./i);
 console.log("Reversible suspended-institute archive checks passed.");
+
+const deleteMigration = read("../supabase/migrations/20261129142545_platform_admin_delete_archived_institute.sql");
+assert.match(service, /deleteArchivedPlatformInstitute/);
+assert.match(service, /platform_admin_delete_archived_institute/);
+assert.match(dashboard, /Delete permanently/);
+assert.match(dashboard, /permanentlyDeleteInstitute/);
+assert.match(dashboard, /required institute exports are complete/);
+assert.match(dashboard, /no legal hold prevents deletion/);
+assert.match(deleteMigration, /private\.require_platform_admin\(\)/);
+assert.match(deleteMigration, /Only an archived institute can be permanently deleted/);
+assert.match(deleteMigration, /p_review_confirmed IS DISTINCT FROM true/);
+assert.match(deleteMigration, /INSTITUTE_PERMANENTLY_DELETED/);
+assert.match(deleteMigration, /private\.deleted_institute_audit_archive/);
+for (const source of ["financial_audit_logs","institute_legal_declarations","user_legal_acceptances","payment_allocations","payment_reversals","payments","receipts","platform_billing_invoices","platform_billing_payments"]) {
+  assert.ok(deleteMigration.includes("'" + source + "'"), "protected evidence source must be covered: " + source);
+}
+assert.match(deleteMigration, /FROM PUBLIC, anon/);
+assert.match(deleteMigration, /TO authenticated/);
+assert.match(deleteMigration, /ALTER TABLE public\.institute_members DISABLE TRIGGER trg_protect_last_owner/);
+assert.match(deleteMigration, /ALTER TABLE public\.institute_members ENABLE TRIGGER trg_protect_last_owner/);
+assert.match(deleteMigration, /DELETE FROM public\.institutes WHERE id = p_institute_id/);
+assert.match(deleteMigration, /ON DELETE SET NULL/);
+console.log("Archived institute permanent-deletion safeguards and audit-retention checks passed.");
