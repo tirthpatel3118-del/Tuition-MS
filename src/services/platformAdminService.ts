@@ -84,6 +84,17 @@ export const archivePlatformInstitute = (instituteId: string, confirmedName: str
 export const restorePlatformInstitute = (instituteId: string) =>
   rpc<void>("platform_admin_restore_institute", { p_institute_id: instituteId });
 
+export const deleteArchivedPlatformInstitute = (instituteId: string, confirmedName: string, reason: string, reviewConfirmed: boolean) =>
+  rpc<{ deleted: boolean; institute_name: string; archived_evidence_count: number }>(
+    "platform_admin_delete_archived_institute",
+    {
+      p_institute_id: instituteId,
+      p_confirm_name: confirmedName,
+      p_reason: reason,
+      p_review_confirmed: reviewConfirmed,
+    },
+  );
+
 export const revokePlatformInvitation = (invitationId: string) =>
   rpc<void>("platform_admin_revoke_invitation", { p_invitation_id: invitationId });
 
