@@ -13,6 +13,9 @@ import { AuthLoading, AuthPage, CreateInstitutePage, ForgotPasswordPage, Passwor
 import { InstituteLegalAcceptanceGate, LegalAcceptanceGate, PrivacyPolicyPage, PrivacyPreferencesPage, PublicLegalDocumentPage, TermsPage, AcceptableUsePolicyPage, PrivacyRequestPage } from './pages/LegalPages';
 import { InvitationAcceptancePage } from './pages/InvitationAcceptancePage';
 import { PlatformInvitationAcceptancePage } from './pages/PlatformInvitationAcceptancePage';
+import { RequestDemoPage } from './pages/RequestDemoPage';
+import { DemoAccessPage, DemoExpiredPage } from './pages/DemoAccessPages';
+import { DemoSessionGuard } from './components/DemoSessionGuard';
 import { SuperAdminDashboard } from './pages/SuperAdminDashboard';
 
 const Dashboard = lazy(() => import('./pages/Dashboard').then(module => ({ default: module.Dashboard })));
@@ -24,6 +27,7 @@ const Courses = lazy(() => import('./pages/Courses').then(module => ({ default: 
 const Settings = lazy(() => import('./pages/Settings').then(module => ({ default: module.Settings })));
 const TeacherWorkspace = lazy(() => import('./pages/TeacherWorkspace').then(module => ({ default: module.TeacherWorkspace })));
 const AttendancePage = lazy(() => import('./pages/Attendance').then(module => ({ default: module.AttendancePage })));
+const DemoAttendancePage = lazy(() => import('./pages/DemoAttendancePage').then(module => ({ default: module.DemoAttendancePage })));
 
 function AppContent() {
   const [collapsed, setCollapsed] = useState(false);
@@ -45,7 +49,7 @@ function AppContent() {
       <div className="flex-1 flex flex-col min-w-0">
         {isDemoMode && (
           <div role="status" className="bg-amber-50 border-b border-amber-200 px-4 py-2 text-center text-xs font-medium text-amber-900">
-            Browser demo · Sample data only · Changes stay in this browser and are not saved to the institute database.
+            Browser-only demo · Changes are held in temporary memory and reset on refresh. Nothing is saved to or loaded from the institute database.
           </div>
         )}
         {/* Top Navigation Bar */}
@@ -126,12 +130,13 @@ function AppContent() {
           <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Loading workspace…</div>}>
             <Routes>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/workspace" element={auth.activeMembership ? <Dashboard /> : <Navigate to="/super-admin" replace />} />
               <Route path="/admissions" element={<Admissions />} />
               <Route path="/payments" element={<Payments />} />
               <Route path="/receipts" element={<Receipts />} />
               <Route path="/reminders" element={<Reminders />} />
               <Route path="/courses" element={<Courses />} />
-              <Route path="/attendance" element={auth.activeMembership?.role === 'owner' ? <AttendancePage /> : <Navigate to="/" replace />} />
+              <Route path="/attendance" element={isDemoMode ? <DemoAttendancePage /> : auth.activeMembership?.role === 'owner' ? <AttendancePage /> : <Navigate to="/" replace />} />
               <Route path="/settings" element={auth.activeMembership?.role === 'owner' || !auth.configured ? <Settings /> : <Navigate to="/" replace />} />
             </Routes>
           </Suspense>
@@ -140,10 +145,10 @@ function AppContent() {
         {/* Mobile primary navigation */}
         <nav aria-label="Mobile primary navigation" className="no-print fixed inset-x-0 bottom-0 z-30 flex border-t border-[#E5DDE0] bg-white/95 px-1 pb-[env(safe-area-inset-bottom)] pt-1 shadow-[0_-6px_24px_rgba(31,41,55,0.06)] backdrop-blur xl:hidden">
           {[
-            { to: '/', label: 'Home', icon: LayoutDashboard },
+            { to: auth.platformAdmin ? '/workspace' : '/', label: 'Home', icon: LayoutDashboard },
             { to: '/admissions', label: 'Admissions', icon: UserPlus },
             { to: '/payments', label: 'Fees', icon: CreditCard },
-            ...(auth.activeMembership?.role === 'owner' ? [{ to: '/attendance', label: 'Attendance', icon: ClipboardCheck }] : []),
+            ...(auth.activeMembership?.role === 'owner' || isDemoMode ? [{ to: '/attendance', label: 'Attendance', icon: ClipboardCheck }] : []),
             { to: '/courses', label: 'Courses', icon: BookOpen },
           ].map(item => {
             const Icon = item.icon;
@@ -417,12 +422,39 @@ function AppEntry() {
   </DataProvider>;
 }
 
+function AppRouteContent() {
+  const location = useLocation();
+
+  // Public information and invitation routes never initialise normal ERP auth.
+  if (location.pathname === '/request-demo') return <RequestDemoPage />;
+  if (location.pathname === '/demo-access') return <DemoAccessPage />;
+  if (location.pathname === '/demo-expired') return <DemoExpiredPage />;
+
+  // A query parameter alone never grants access. A server-issued session token
+  // must exist, and DemoSessionGuard validates it before mounting the ERP.
+  if (!isDemoMode && new URLSearchParams(location.search).get('demo') === '1') {
+    return <DemoExpiredPage />;
+  }
+
+  if (isDemoMode) {
+    return (
+      <DemoSessionGuard>
+        <AuthProvider><AppEntry /></AuthProvider>
+      </DemoSessionGuard>
+    );
+  }
+
+  return (
+    <AuthProvider>
+      <AppEntry />
+    </AuthProvider>
+  );
+}
+
 function App() {
   return (
     <Router>
-      <AuthProvider>
-        <AppEntry />
-      </AuthProvider>
+      <AppRouteContent />
     </Router>
   );
 }
