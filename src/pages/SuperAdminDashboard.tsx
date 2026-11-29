@@ -3,11 +3,11 @@ import { Link } from "react-router-dom";
 import {
   Activity, ArrowDownRight, Building2, Check, ChevronDown, Clock3, Copy, Database, CircleDollarSign, ReceiptText, CreditCard, AlertCircle, MessageCircle,
   GraduationCap, HardDrive, LayoutDashboard, LogOut, Mail, RefreshCw, Search, ShieldCheck, Sparkles, Globe,
-  UserPlus, Users, X,
+  UserPlus, Users, X, Trash2,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import {
-  archivePlatformInstitute, createPlatformInvitation, formatBytes, getPlatformOverview, listPlatformInstitutes, restorePlatformInstitute,
+  archivePlatformInstitute, createPlatformInvitation, deleteArchivedPlatformInstitute, formatBytes, getPlatformOverview, listPlatformInstitutes, restorePlatformInstitute,
   listPlatformInvitations, revokePlatformInvitation, savePlatformInstituteControls,
   type PlatformInstitute, type PlatformInvitation, type PlatformOverview,
 } from "../services/platformAdminService";
@@ -194,6 +194,40 @@ export function SuperAdminDashboard() {
     } catch (value) {
       setError(value instanceof Error ? value.message : "Could not restore institute.");
     } finally { setBusy(false); }
+  };
+
+  const permanentlyDeleteInstitute = async (item: PlatformInstitute) => {
+    if (!item.archived_at || item.access_status !== "suspended") return;
+    const confirmation = window.prompt(
+      "PERMANENT DELETION: This removes the archived workspace and its active tenant records. Restricted financial/legal evidence is retained separately. Provider backups and logs may persist until their configured expiry. Type the exact institute name to continue:",
+      "",
+    );
+    if (confirmation !== item.name) {
+      if (confirmation !== null) setError("Institute name did not match. No changes were made.");
+      return;
+    }
+    const reviewConfirmed = window.confirm(
+      "Confirm that required institute exports are complete, applicable retention requirements have been reviewed, and no legal hold prevents deletion. This action cannot be undone.",
+    );
+    if (!reviewConfirmed) return;
+    const reason = window.prompt("Reason for permanent institute deletion (minimum 10 characters):");
+    if (!reason || reason.trim().length < 10) {
+      if (reason !== null) setError("A deletion reason of at least 10 characters is required.");
+      return;
+    }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await deleteArchivedPlatformInstitute(item.institute_id, confirmation, reason.trim(), true);
+      setNotice(
+        "Institute permanently deleted. " + result.archived_evidence_count +
+        " protected financial/legal records were preserved in the restricted archive.",
+      );
+      await refresh();
+    } catch (value) {
+      setError(value instanceof Error ? value.message : "Could not permanently delete institute.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const saveInstitute = async (item: PlatformInstitute) => {
@@ -567,6 +601,7 @@ export function SuperAdminDashboard() {
         <label className="relative block w-full min-w-0 max-w-full sm:max-w-xs"><span className="sr-only">Search institutions</span><Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input aria-label="Search institutions" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search institute or workspace…" className={`${fieldClass} pl-10`} /></label>
       </div>
       <div className="w-full min-w-0 max-w-full break-words border-b border-slate-100 bg-slate-50/70 px-3 py-3 text-xs leading-5 text-slate-500 sm:px-5">Student and guardian details, member email addresses, fees, payments, receipts and attendance content are not exposed. The separate subscription ledger shows only ClassBandhu platform billing records.</div>
+      {showArchived && <div className="border-b border-rose-100 bg-rose-50/60 px-3 py-3 text-xs leading-5 text-rose-800 sm:px-5">Permanent deletion is irreversible. Required exports, retention requirements and legal holds must be reviewed first. Selected financial and legal evidence remains in a restricted archive; provider backups and logs follow their configured expiry.</div>}
       {loading ? <div className="p-8 text-center text-sm text-slate-500"><RefreshCw className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading institute summaries…</div> : visibleInstitutes.length === 0 ? <div className="px-5 py-12 text-center"><span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Building2 className="h-6 w-6" /></span><p className="mt-3 font-semibold text-slate-800">{search ? "No matching institutes" : "Your institute list is empty"}</p><p className="mt-1 text-sm text-slate-500">{search ? "Try a different institute name or workspace slug." : "New workspaces will appear here after an owner creates an institute."}</p></div> : <div className="divide-y divide-slate-100">
         {visibleInstitutes.map(item => {
           const draft = drafts[item.institute_id];
@@ -594,7 +629,8 @@ export function SuperAdminDashboard() {
                 <label className={labelClass}>Team limit<input type="number" min="0" value={draft.teamLimit} onChange={event => updateDraft(item.institute_id,{teamLimit:event.target.value})} className={fieldClass} /></label>
                 <div className="flex min-w-0 flex-col justify-end gap-2 sm:col-span-2 xl:col-span-3 md:flex-row md:flex-wrap md:items-center md:justify-between"><p className="w-full min-w-0 text-[11px] leading-5 text-slate-500 md:flex-1">Limits are recorded for management but are not enforced in this release.</p><button type="button" disabled={busy} onClick={() => void saveInstitute(item)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#6B1F38] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#57172D] disabled:opacity-50 md:w-auto">Save changes</button>
                   {!item.archived_at && item.access_status === "suspended" && <button type="button" disabled={busy} onClick={() => void archiveInstitute(item)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 md:w-auto">Archive institute</button>}
-                  {item.archived_at && <button type="button" disabled={busy} onClick={() => void restoreInstitute(item)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 md:w-auto">Restore institute</button>}</div>
+                  {item.archived_at && <button type="button" disabled={busy} onClick={() => void restoreInstitute(item)} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 md:w-auto">Restore institute</button>}
+                  {item.archived_at && <button type="button" disabled={busy} onClick={() => void permanentlyDeleteInstitute(item)} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-rose-300 bg-white px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 md:w-auto"><Trash2 className="h-4 w-4" />Delete permanently</button>}</div>
               </div>}
             </details>
           </article>;
