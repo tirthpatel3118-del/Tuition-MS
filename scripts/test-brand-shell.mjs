@@ -104,10 +104,14 @@ assert.ok(pwaIcon.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(pwaMaskable.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(html.includes('<title>ClassBandhu Tuition ERP</title>'));
 assert.ok(manifest.includes('"/classbandhu-mark-v1.0.3.png"'));
-assert.ok(manifestData.icons.some(icon => icon.src === '/pwa-icon-192-v1.0.8.svg' && icon.sizes === '192x192' && icon.type === 'image/svg+xml'));
-assert.ok(manifestData.icons.some(icon => icon.src === '/pwa-icon-512-v1.0.8.svg' && icon.sizes === '512x512' && icon.purpose === 'any'));
+assert.equal(manifestData.icons.length, 1);
+assert.equal(manifestData.icons[0].src, '/classbandhu-mark-v1.0.3.png');
+assert.equal(manifestData.icons[0].sizes, '384x384');
+assert.equal(manifestData.icons[0].type, 'image/png');
+assert.equal(manifestData.icons[0].purpose, 'any');
+
 assert.ok(manifestData.icons.some(icon => icon.src === '/classbandhu-mark-v1.0.3.png' && icon.sizes === '384x384' && icon.type === 'image/png'));
-assert.ok(manifestData.icons.some(icon => icon.src === '/pwa-maskable-512-v1.0.8.svg' && icon.sizes === '512x512' && icon.purpose === 'maskable'));
+
 assert.equal(manifestData.display, 'standalone');
 assert.equal(manifestData.prefer_related_applications, false);
 assert.ok(html.includes('rel="apple-touch-icon"'));
@@ -123,10 +127,11 @@ assert.ok(!pwaIcon512.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(!pwaMaskable512.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(html.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(serviceWorker.includes("classbandhu-shell-v1.0.8"));
-assert.ok(serviceWorker.includes("/pwa-icon-192-v1.0.8.svg"));
-assert.ok(serviceWorker.includes("/pwa-icon-512-v1.0.8.svg"));
-assert.ok(serviceWorker.includes("/pwa-maskable-512-v1.0.8.svg"));
+
+
+
 assert.ok(serviceWorker.includes('/classbandhu-mark-v1.0.3.png'));
+assert.ok(serviceWorker.includes("classbandhu-shell-v1.0.8"));
 
 assert.ok(pwaControls.includes('appinstalled'));
 assert.ok(pwaControls.includes('How to install'));
