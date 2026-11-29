@@ -117,6 +117,7 @@ assert.ok(pwaMaskable512.includes('width="512" height="512"'));
 assert.ok(pwaIcon192.includes('href="data:image/png;base64,'));
 assert.ok(pwaIcon512.includes('href="data:image/png;base64,'));
 assert.ok(pwaMaskable512.includes('href="data:image/png;base64,'));
+assert.ok(pwaMaskable512.includes('x="51.2" y="51.2" width="409.6" height="409.6"'));
 assert.ok(!pwaIcon192.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(!pwaIcon512.includes('/classbandhu-mark-v1.0.3.png'));
 assert.ok(!pwaMaskable512.includes('/classbandhu-mark-v1.0.3.png'));
