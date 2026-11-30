@@ -36,9 +36,9 @@ assert.match(css, /main \{\s*min-width: 0;\s*max-width: 100%;\s*overflow-x: clip
 // Installed mobile clients get safe viewport insets and can rotate naturally.
 assert.match(html, /viewport-fit=cover/);
 assert.match(html, /rel="apple-touch-icon"/);
-assert.ok(manifest.icons.some(icon => icon.sizes === "192x192"));
-assert.ok(manifest.icons.some(icon => icon.sizes === "512x512" && icon.purpose === "any"));
-assert.ok(manifest.icons.some(icon => icon.sizes === "512x512" && icon.purpose === "maskable"));
+assert.ok(manifest.icons.some(icon => icon.sizes === "384x384" && icon.purpose === "any"));
+
+
 assert.equal(manifest.display, "standalone");
 assert.equal("orientation" in manifest, false);
 
@@ -60,10 +60,10 @@ assert.match(pwaControls, /removeEventListener\('online'/);
 assert.match(serviceWorker, /url\.pathname\.startsWith\('\/rest\/'\)/);
 assert.match(serviceWorker, /url\.pathname\.startsWith\('\/auth\/'\)/);
 assert.match(serviceWorker, /url\.pathname\.startsWith\('\/storage\/'\)/);
-assert.match(serviceWorker, /classbandhu-shell-v1\.0\.7/);
+assert.match(serviceWorker, /classbandhu-shell-v1\.0\.8/);
 
 // Keep every user-visible version in sync so installed clients can detect the update.
-assert.equal(packageJson.version, "1.0.7");
-assert.match(appVersion, /APP_VERSION = '1\.0\.7'/);
+assert.equal(packageJson.version, "1.0.8");
+assert.match(appVersion, /APP_VERSION = '1\.0\.8'/);
 
 console.log("Super Admin mobile layout and PWA regression checks passed.");

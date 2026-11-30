@@ -25,3 +25,11 @@ Migration `20261120130017_platform_admin_monthly_analytics.sql` provides a Super
 - Run build, lint, all regression scripts, browser flows and authorization tests.
 - Verify the Super Admin-only institute invitation and platform billing workflows.
 - Confirm that institute owners do not see the Team Access invitation tab.
+
+## Archived institute permanent deletion
+- Super Admin can permanently delete an institute only from the Archived institutes view; the database requires the workspace to remain archived and suspended.
+- The administrator must type the exact institute name, confirm that required exports, retention requirements and legal holds were reviewed, and provide a reason of at least 10 characters.
+- Financial and legal evidence is copied into the restricted immutable `private.deleted_institute_audit_archive`; a minimal platform-admin audit event remains after the active workspace is removed.
+- Operational tenant records, memberships, workspace settings, invitations and platform billing rows are removed. Auth identities are not deleted.
+- Provider backups/logs may remain until their configured expiry. This action does not promise immediate erasure from provider backups or external systems.
+- The database RPC is guarded by `private.require_platform_admin()`. It was runtime-tested in the Testing Supabase project with a synthetic institute only.
