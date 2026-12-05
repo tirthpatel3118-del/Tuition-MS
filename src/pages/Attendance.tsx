@@ -92,8 +92,9 @@ export function AttendancePage() {
   const pendingByAttendance = useMemo(() => new Map(corrections.filter(item => item.decision === 'Pending').map(item => [item.attendance_id, item])), [corrections]);
   const studentsByBatch = useMemo(() => {
     const groups = new Map<string, StudentRow[]>();
+    // Keep the complete roster in state for saved history and correction lookups, but only active students belong in today's marking list.
     for (const student of students) {
-      if (!student.batch_id || !assignedBatchIds.has(student.batch_id)) continue;
+      if (student.status !== 'Active' || !student.batch_id || !assignedBatchIds.has(student.batch_id)) continue;
       const group = groups.get(student.batch_id) ?? [];
       group.push(student); groups.set(student.batch_id, group);
     }
