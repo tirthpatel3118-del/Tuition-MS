@@ -21,4 +21,8 @@ assert.match(attendance, /attendance_audit_logs/);
 assert.match(attendance, /Request correction/);
 assert.match(attendance, /filteredStudentsByBatch/);
 
+// Inactive students are excluded from the marking roster, while the full students array remains available to render saved history/correction records.
+assert.match(attendance, /if \(student\.status !== 'Active' \|\| !student\.batch_id \|\| !assignedBatchIds\.has\(student\.batch_id\)\) continue;/);
+assert.match(attendance, /students\.find\(row => row\.id === record\.student_id\)/);
+
 console.log('Attendance workspace UI regression checks passed.');
