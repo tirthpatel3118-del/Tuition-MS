@@ -104,7 +104,7 @@ export function AttendancePage() {
     const query = searchQuery.trim().toLocaleLowerCase();
     for (const batch of visibleBatches) {
       const roster = (studentsByBatch.get(batch.id) ?? []).filter(student => {
-        const key = batch.id + ':' + student.id;
+        const key = `${batch.id}:${student.id}`;
         const record = recordsByStudent.get(key);
         const selectedStatus = draftStatuses[key] ?? record?.status;
         const searchable = [student.full_name, student.roll_number ?? '', courseNames[student.course_id] ?? '', batch.name].join(' ').toLocaleLowerCase();
@@ -121,7 +121,7 @@ export function AttendancePage() {
     const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, unmarked: 0 };
     for (const batch of visibleBatches) {
       for (const student of studentsByBatch.get(batch.id) ?? []) {
-        const key = batch.id + ':' + student.id;
+        const key = `${batch.id}:${student.id}`;
         const record = recordsByStudent.get(key);
         const selectedStatus = draftStatuses[key] ?? record?.status;
         if (selectedStatus) counts[selectedStatus] += 1;
@@ -342,7 +342,7 @@ export function AttendancePage() {
                         ) : (
                           <div className="divide-y divide-[#F0E9EC] px-4 sm:px-5">
                             {filteredRoster.map(student => {
-                              const key = batch.id + ':' + student.id;
+                              const key = `${batch.id}:${student.id}`;
                               const record = recordsByStudent.get(key);
                               const pending = record ? pendingByAttendance.get(record.id) : undefined;
                               const selectedStatus = draftStatuses[key] ?? record?.status;
