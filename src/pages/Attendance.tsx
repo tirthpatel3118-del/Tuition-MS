@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Check, ClipboardCheck, History, LoaderCircle, RotateCcw } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Check, ClipboardCheck, History, LoaderCircle, RotateCcw, Search, SlidersHorizontal, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { formatLocalDateInput, formatDateForDisplay } from '../lib/date';
@@ -47,6 +47,9 @@ export function AttendancePage() {
   const [correctionStatuses, setCorrectionStatuses] = useState<Record<string, AttendanceStatus>>({});
   const [ownerEdit, setOwnerEdit] = useState<{ recordId: string; status: AttendanceStatus; reason: string } | null>(null);
   const [decisionForms, setDecisionForms] = useState<Record<string, { decision: 'Approved' | 'Rejected'; reason: string }>>({});
+  const [activeTab, setActiveTab] = useState<'mark' | 'history' | 'corrections'>('mark');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'unmarked' | AttendanceStatus>('all');
 
   const load = useCallback(async (showPageLoader = true) => {
     if (!instituteId || (!isOwner && !isTeacher)) { if (showPageLoader) setLoading(false); return; }
@@ -96,17 +99,37 @@ export function AttendancePage() {
     }
     return groups;
   }, [assignedBatchIds, students]);
+  const filteredStudentsByBatch = useMemo(() => {
+    const groups = new Map<string, StudentRow[]>();
+    const query = searchQuery.trim().toLocaleLowerCase();
+    for (const batch of visibleBatches) {
+      const roster = (studentsByBatch.get(batch.id) ?? []).filter(student => {
+        const key = batch.id + ':' + student.id;
+        const record = recordsByStudent.get(key);
+        const selectedStatus = draftStatuses[key] ?? record?.status;
+        const searchable = [student.full_name, student.roll_number ?? '', courseNames[student.course_id] ?? '', batch.name].join(' ').toLocaleLowerCase();
+        const matchesQuery = !query || searchable.includes(query);
+        const matchesStatus = statusFilter === 'all' || (statusFilter === 'unmarked' ? !record : selectedStatus === statusFilter);
+        return matchesQuery && matchesStatus;
+      });
+      groups.set(batch.id, roster);
+    }
+    return groups;
+  }, [visibleBatches, studentsByBatch, recordsByStudent, draftStatuses, searchQuery, statusFilter, courseNames]);
+
   const attendanceSummary = useMemo(() => {
     const counts = { Present: 0, Absent: 0, Late: 0, Leave: 0, unmarked: 0 };
     for (const batch of visibleBatches) {
       for (const student of studentsByBatch.get(batch.id) ?? []) {
-        const record = recordsByStudent.get(`${batch.id}:${student.id}`);
-        if (record) counts[record.status] += 1;
+        const key = batch.id + ':' + student.id;
+        const record = recordsByStudent.get(key);
+        const selectedStatus = draftStatuses[key] ?? record?.status;
+        if (selectedStatus) counts[selectedStatus] += 1;
         else if (student.status === 'Active') counts.unmarked += 1;
       }
     }
     return counts;
-  }, [visibleBatches, studentsByBatch, recordsByStudent]);
+  }, [visibleBatches, studentsByBatch, recordsByStudent, draftStatuses]);
 
   const runAction = async (key: string, action: () => Promise<unknown>, success: string) => {
     setBusyId(key); setError(null); setNotice(null);
@@ -211,7 +234,7 @@ export function AttendancePage() {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {isTeacher && <Link to="/" className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6B1F38] hover:text-[#57172D]"><ArrowLeft className="h-3.5 w-3.5" /> Teacher workspace</Link>}
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6B1F38]">ClassBandhu · Class management</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#6B1F38]">ClassBandhu · Attendance</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Attendance</h1>
           <p className="mt-1 text-sm text-slate-500">Mark and manage class attendance</p>
         </div>
