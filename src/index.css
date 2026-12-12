@@ -281,3 +281,139 @@
     padding-bottom: 5rem;
   }
 }
+
+
+/* ClassBandhu interface refresh — shared visual polish across ERP workspaces. */
+@layer base {
+  :root {
+    --background: 345 18% 97%;
+    --foreground: 220 24% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 24% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 24% 16%;
+    --primary: 338 55% 27%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 340 30% 95%;
+    --secondary-foreground: 338 55% 27%;
+    --muted: 340 18% 95%;
+    --muted-foreground: 218 12% 43%;
+    --accent: 338 46% 43%;
+    --accent-foreground: 0 0% 100%;
+    --border: 340 18% 89%;
+    --input: 340 18% 86%;
+    --ring: 338 55% 35%;
+    --radius: 0.875rem;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at 94% 0%, rgb(107 31 56 / 3%), transparent 32rem),
+      hsl(var(--background));
+    letter-spacing: -0.006em;
+  }
+}
+
+.glass-card,
+.surface-card,
+.ui-card {
+  border-color: hsl(var(--border));
+  border-radius: 1rem;
+  box-shadow: 0 1px 2px rgb(36 24 29 / 4%), 0 8px 24px rgb(36 24 29 / 3%);
+}
+
+main h1 {
+  color: #1f2937;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+main h2,
+main h3 {
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+main select,
+main textarea {
+  border-color: #e4d9de;
+  border-radius: 0.75rem;
+  background-color: #fff;
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):hover,
+main select:hover,
+main textarea:hover {
+  border-color: #cdb8c1;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus,
+main select:focus,
+main textarea:focus {
+  border-color: #9c536c;
+  box-shadow: 0 0 0 3px rgb(107 31 56 / 10%);
+  outline: none;
+}
+
+main button,
+aside nav a {
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+}
+
+main button:not(:disabled):active {
+  transform: translateY(1px);
+}
+
+aside nav a[aria-current="page"] {
+  box-shadow: inset 0 0 0 1px rgb(107 31 56 / 8%), 0 2px 8px rgb(36 24 29 / 9%);
+}
+
+main table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+main table thead th {
+  background: #faf7f8;
+  color: #667085;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+main table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+main table tbody tr:hover {
+  background-color: #fcf8fa;
+}
+
+@media (max-width: 639px) {
+  main h1 {
+    letter-spacing: -0.03em;
+  }
+
+  main .glass-card,
+  main .surface-card,
+  main .ui-card {
+    border-radius: 0.875rem;
+  }
+
+  main table {
+    font-size: 0.8125rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main button,
+  aside nav a,
+  main input,
+  main select,
+  main textarea {
+    transition: none;
+  }
+}
